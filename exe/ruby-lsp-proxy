@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+lib = File.expand_path("../lib", File.dirname(File.realpath(__FILE__)))
+$LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
+require "ruby_lsp_proxy"
+
+exit RubyLspProxy::CLI.run(ARGV)
