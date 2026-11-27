@@ -173,34 +173,26 @@ module RubyLspProxy
       ids = ps_out.lines.map(&:strip).reject(&:empty?)
       return [] if ids.empty?
 
-      exact_matches = []
-      prefix_matches = []
+      candidates = []
       inspect_containers(ids).each do |container_inspect|
-        mounts = container_inspect["Mounts"]
-        matched_remote = PathUtils.resolve_remote_from_mounts(mounts, @local_root)
-        next unless matched_remote
+        bind_mounts = PathUtils.extract_bind_mounts(container_inspect["Mounts"])
+        exact_mount = bind_mounts.find { |m| m[:local] == @local_root }
+        next unless exact_mount
 
         name = container_inspect["Name"].to_s.sub(%r{\A/}, "")
         next if name.empty?
 
-        bind_mounts = PathUtils.extract_bind_mounts(mounts)
-        is_exact = bind_mounts.any? { |m| m[:local] == @local_root }
         container_id = container_inspect["Id"].to_s.empty? ? name : container_inspect["Id"].to_s
 
-        entry = {
+        candidates << {
           container: name,
-          remote_root: matched_remote,
+          remote_root: exact_mount[:remote],
           container_id: container_id,
-          mounts: build_candidate_mounts(container_inspect, matched_remote)
+          mounts: bind_mounts
         }
-        if is_exact
-          exact_matches << entry
-        else
-          prefix_matches << entry
-        end
       end
 
-      exact_matches + prefix_matches
+      candidates
     end
   end
 end

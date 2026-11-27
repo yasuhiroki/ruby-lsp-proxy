@@ -33,7 +33,7 @@ See the `README.md` inside each directory for the exact `docker build`, `docker 
 
 ### 3. Local samples (`local-bundle` / `local`)
 
-See the `README.md` inside each directory. Note that `local-bundle` and `local` do not use Docker; ensure no running Docker container bind-mounts a parent directory (or test in an isolated directory) if you want to verify local fallback specifically.
+See the `README.md` inside each directory. Local samples run directly on the host without Docker (or container file caching).
 
 ## Testing Go-to-Definition & Debug Logging
 

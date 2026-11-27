@@ -4,7 +4,7 @@ A zero-dependency stdio proxy for running `ruby-lsp` inside Docker / Docker Comp
 
 ## Features
 
-- **Auto-detection**: Probes running `docker compose` services, running `docker` containers matching your bind mounts, local `bundle exec ruby-lsp`, and `ruby-lsp` in `PATH`.
+- **Auto-detection**: Probes running `docker compose` services, running `docker` containers with a bind mount matching the project root, local `bundle exec ruby-lsp`, and `ruby-lsp` in `PATH`.
 - **Multi-mount URI rewriting**: Rewrites `file://` URIs and `rootPath` across all Docker bind mounts using longest-prefix matching.
 - **On-demand gem & stdlib caching**: When the container `ruby-lsp` returns locations outside host bind mounts (such as `/usr/local/bundle/gems/...` or `/usr/local/lib/ruby/...`), `ruby-lsp-proxy` fetches them in a single batched `docker exec` call into a read-only (`0444`) host cache scoped by container ID. Subsequent jumps or hover requests inside those cached files are reverse-mapped back to their container paths automatically.
 

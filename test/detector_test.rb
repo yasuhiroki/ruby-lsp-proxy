@@ -97,4 +97,41 @@ class DetectorTest < Minitest::Test
       assert_nil target[:container_id]
     end
   end
+
+  def test_ignores_container_mounting_parent_directory_and_falls_back_to_local_bundle
+    Dir.mktmpdir do |parent_dir|
+      subproject_dir = File.join(parent_dir, "local-bundle")
+      Dir.mkdir(subproject_dir)
+      File.write(File.join(subproject_dir, "Gemfile"), "source 'https://rubygems.org'\ngem 'ruby-lsp'\n")
+
+      inspect_json = JSON.generate([
+        {
+          "Id" => "de7e5c33afab0000",
+          "Name" => "/parent-container",
+          "State" => { "Running" => true },
+          "Mounts" => [
+            { "Type" => "bind", "Source" => parent_dir, "Destination" => "/app" }
+          ]
+        }
+      ])
+
+      runner = FakeRunner.new(
+        commands: %w[docker bundle],
+        captures: {
+          %w[docker ps -q] => ["de7e5c33afab0000\n", "", true],
+          %w[docker inspect de7e5c33afab0000] => [inspect_json, "", true]
+        },
+        probes: {
+          %w[bundle exec ruby-lsp --version] => true
+        }
+      )
+
+      target = RubyLspProxy::Detector.new(local_root: subproject_dir, runner: runner).detect
+
+      assert_equal "local-bundle", target[:mode]
+      assert_equal %w[bundle exec ruby-lsp], target[:cmd]
+      assert_nil target[:container_id]
+      assert runner.probes.none? { |cmd, _| cmd.first == "docker" }
+    end
+  end
 end
