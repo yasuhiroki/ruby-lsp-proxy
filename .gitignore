@@ -1,0 +1,15 @@
+/*.gem
+/pkg/
+
+.bundle/
+.ruby-lsp/
+vendor/bundle/
+sample/**/Gemfile.lock
+
+*.log
+tmp/
+
+.DS_Store
+*.swp
+*.swo
+*~
